@@ -1,6 +1,6 @@
 # Builds the mod and the setup on every push and merge request. A tag like v1.0.0 also publishes a GitLab
-# release: the zip and its checksum go to the project's package registry, and the release notes come from that
-# version's section of CHANGELOG.md. The tag must match the VERSION file.
+# release: the setup, the zip and their checksums go to the project's package registry, and the release notes
+# come from that version's section of CHANGELOG.md. The tag must match the VERSION file.
 #
 # Needs a Windows runner with Visual Studio 2022 or newer (or Build Tools with the C++ workload) and the .NET 8 SDK.
 # The tag below is GitLab.com's hosted Windows runner; with a runner of your own, change the tags in both jobs.
@@ -48,11 +48,13 @@ release:
       $api = "$env:CI_API_V4_URL/projects/$env:CI_PROJECT_ID"
       $package = "$api/packages/generic/sprint-indoors-hotel-fast-travel/$version"
 
-      # Upload the zip and its .sha256 to the package registry, and link them from the release.
+      # Upload the setup, the zip and their .sha256 files to the package registry, and link them from the release
+      # (the setup first: it's what most players want).
       $links = @()
-      foreach ($file in Get-ChildItem release -File) {
+      foreach ($file in Get-ChildItem release -File | Sort-Object { $_.Name -notlike "*-Setup.exe*" }, Name) {
         Invoke-RestMethod -Method Put -Headers $headers -InFile $file.FullName -Uri "$package/$($file.Name)" | Out-Null
-        $links += @{ name = $file.Name; url = "$package/$($file.Name)"; link_type = "package" }
+        $type = if ($file.Extension -eq ".sha256") { "other" } else { "package" }
+        $links += @{ name = $file.Name; url = "$package/$($file.Name)"; link_type = $type }
       }
 
       # Release notes: this version's section of CHANGELOG.md.

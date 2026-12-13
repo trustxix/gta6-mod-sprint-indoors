@@ -2,7 +2,8 @@
 rem Builds Sprint Indoors ^& Hotel Fast Travel and its release.
 rem   build\payload\     the mod's files (SprintIndoorsHotelFastTravel.asi, .ini, .luau)
 rem   build\setup\       SprintIndoorsHotelFastTravel-Setup.exe (the GUI installer, with the files inside)
-rem   release\SprintIndoorsHotelFastTravel-<version>.zip
+rem   release\SprintIndoorsHotelFastTravel-<version>.zip, and SprintIndoorsHotelFastTravel-Setup.exe on its own
+rem   (each with a .sha256)
 rem Needs: Visual Studio 2022+ (or Build Tools) with the C++ workload, and the .NET SDK 8+.
 setlocal EnableExtensions
 cd /d "%~dp0"
@@ -65,10 +66,14 @@ copy /y build\payload\SprintIndoorsHotelFastTravel-hotels.ini "%STAGE%\manual-in
 copy /y build\payload\sprint_indoors_hotel_fast_travel.luau "%STAGE%\manual-install\scripts\" >nul
 copy /y docs\README-release.txt "%STAGE%\README.txt" >nul || exit /b 1
 copy /y LICENSE "%STAGE%\LICENSE.txt" >nul || exit /b 1
-if not exist release mkdir release
-del /q "release\SprintIndoorsHotelFastTravel-%VERSION%.zip" 2>nul
+rem release\ holds only this build's downloads (CI publishes every file in it).
+if exist release rmdir /s /q release
+mkdir release || exit /b 1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\make-zip.ps1 -Source "%STAGE%" -Zip "%CD%\release\SprintIndoorsHotelFastTravel-%VERSION%.zip" || exit /b 1
-powershell -NoProfile -Command "(Get-FileHash 'release\SprintIndoorsHotelFastTravel-%VERSION%.zip' -Algorithm SHA256).Hash.ToLower() + '  SprintIndoorsHotelFastTravel-%VERSION%.zip' | Set-Content -Encoding ascii 'release\SprintIndoorsHotelFastTravel-%VERSION%.zip.sha256'"
+rem The setup on its own too: most players only need it (the mod's files are inside).
+copy /y build\setup\SprintIndoorsHotelFastTravel-Setup.exe release\ >nul || exit /b 1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\write-sha256.ps1 -File "release\SprintIndoorsHotelFastTravel-%VERSION%.zip" || exit /b 1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\write-sha256.ps1 -File "release\SprintIndoorsHotelFastTravel-Setup.exe" || exit /b 1
 
 echo.
-echo Built release\SprintIndoorsHotelFastTravel-%VERSION%.zip
+echo Built release\SprintIndoorsHotelFastTravel-%VERSION%.zip and release\SprintIndoorsHotelFastTravel-Setup.exe

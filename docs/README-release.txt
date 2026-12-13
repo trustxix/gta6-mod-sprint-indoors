@@ -29,7 +29,7 @@ If the game is already running, press Insert in game so ViceHook reloads its plu
 Windows SmartScreen may warn about an unknown publisher, because the setup isn't code-signed (a signing
 certificate costs money every year): "More info" > "Run anyway". Some antivirus programs flag the .asi too:
 it is a DLL that loads into the game and changes it while it runs, which is what game mods do. The full source
-is public, and each release's page lists a SHA-256 hash of the zip so you can check your download
+is public, and each release's page has a .sha256 file for the zip and the setup so you can check your download
 (PowerShell: Get-FileHash SprintIndoorsHotelFastTravel-<version>.zip).
 
 

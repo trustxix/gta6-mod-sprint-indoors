@@ -21,6 +21,7 @@ Output:
 - `build\payload\`: `SprintIndoorsHotelFastTravel.asi`, the default ini files, `sprint_indoors_hotel_fast_travel.luau`
 - `build\setup\SprintIndoorsHotelFastTravel-Setup.exe` (it carries the payload inside it)
 - `release\SprintIndoorsHotelFastTravel-<version>.zip` (+ `.sha256`): the setup, a `manual-install` folder, README and LICENSE
+- `release\SprintIndoorsHotelFastTravel-Setup.exe` (+ `.sha256`): the setup on its own, the main download
 
 The version comes from the `VERSION` file and goes into the plugin, the setup and the zip name.
 
@@ -156,7 +157,7 @@ player presses to fast travel (the screen fades right after), and the answer is 
 
 1. Update `VERSION` and `CHANGELOG.md` (a `## <version>` section).
 2. Commit, tag `v<version>` and push the tag. The GitLab pipeline (`.gitlab-ci.yml`) builds it and publishes a
-   release: the zip and its checksum go to the package registry, and the notes come from the changelog. It needs a
+   release: the setup, the zip and their checksums go to the package registry, and the notes come from the changelog. It needs a
    Windows runner with Visual Studio (C++) and the .NET 8 SDK. Every push and merge request is built too.
 
 ## Style and versions

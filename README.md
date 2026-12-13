@@ -14,10 +14,10 @@ You need GTA VI on PC with a port that runs it (VODKA, LarpCity, MiniXS, ...). M
 
 Then:
 
-1. Download `SprintIndoorsHotelFastTravel-<version>.zip` from the
-   [releases page](https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel/-/releases) and
-   unzip it anywhere.
-2. Run **SprintIndoorsHotelFastTravel-Setup.exe**. If Windows says *"Windows protected your PC"*, press
+1. Download **SprintIndoorsHotelFastTravel-Setup.exe** from the
+   [releases page](https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel/-/releases). (The
+   `SprintIndoorsHotelFastTravel-<version>.zip` there has the same setup, plus the files to [install by hand](#installing-by-hand).)
+2. Run it. If Windows says *"Windows protected your PC"*, press
    **More info**, then **Run anyway** ([why](#smartscreen-and-antivirus-warnings)).
 3. The setup finds your game and ports by itself. If a port doesn't have [ViceHook](https://github.com/0x000NULL/vicehook)
    yet (the mod runs on it), press **Download** in the ViceHook row and the setup fetches it for you. Make sure your
@@ -179,6 +179,7 @@ To check your download is the published one, compare its hash with the `.sha256`
 page:
 
 ```powershell
+Get-FileHash .\SprintIndoorsHotelFastTravel-Setup.exe -Algorithm SHA256
 Get-FileHash .\SprintIndoorsHotelFastTravel-1.0.0.zip -Algorithm SHA256
 ```
 
