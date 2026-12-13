@@ -101,7 +101,7 @@ stays until you choose, cancel, press **Y** or walk away.
 In game, press **Ctrl + F** (or **RB + R3** on a controller) to open the settings menu. Use the arrow keys or
 D-pad to move, **Enter / A** to change a setting and **Esc / B** to close. Changes save straight away.
 
-<!-- screenshot: docs/images/settings-menu.jpg: the in-game settings menu -->
+![The in-game settings menu (Ctrl + F)](docs/images/settings-menu.png)
 
 You can also change settings in the setup (tick your port and press **Settings**), or edit
 `SprintIndoorsHotelFastTravel.ini` in your port's `mods` folder with Notepad. After editing the file, press
