@@ -4,3 +4,6 @@ src/installer/bin/
 src/installer/obj/
 *.user
 .vs/
+tools/make-logo.ps1
+tools/make-banner.ps1
+tools/make-icon.ps1

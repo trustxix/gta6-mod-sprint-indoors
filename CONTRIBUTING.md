@@ -46,7 +46,6 @@ To try a build, copy `build\payload\SprintIndoorsHotelFastTravel.asi` into your 
 | `config/` | The default ini files that ship |
 | `docs/README-release.txt` | The README in the release zip |
 | `tools/make-zip.ps1` | Zips the release (`build.bat` runs it) |
-| `tools/make-logo.ps1` | Renders the README logo (`docs/images/logo.png`) from the setup's header drawing |
 | `.gitlab-ci.yml`, `.gitlab/issue_templates/` | CI and the issue templates |
 
 ## Developer Mode
