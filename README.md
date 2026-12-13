@@ -166,8 +166,13 @@ line with the version and game build).
 ### SmartScreen and antivirus warnings
 
 The setup isn't code-signed (a signing certificate costs money every year), so Windows SmartScreen may say
-*"Windows protected your PC"*: press **More info**, then **Run anyway**. Some antivirus programs also flag the mod
-itself. An `.asi` is a DLL that loads into the game and changes it while it runs, which is what game mods do and
+*"Windows protected your PC"* the first time you run it:
+
+| 1. Press **More info** | 2. Press **Run anyway** |
+| --- | --- |
+| ![SmartScreen's "Windows protected your PC" with the More info link](docs/images/smartscreen-more-info.png) | ![SmartScreen showing the app name and the Run anyway button](docs/images/smartscreen-run-anyway.png) |
+
+Some antivirus programs also flag the mod itself. An `.asi` is a DLL that loads into the game and changes it while it runs, which is what game mods do and
 also what some malware does. The full source is in this repository, and each release is built from it with `build.bat`.
 
 To check your download is the published one, compare its hash with the `.sha256` file next to it on the release
