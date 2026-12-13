@@ -99,7 +99,7 @@ bool parseSpot(const wchar_t* s, Spot& out) {
     return true;
 }
 
-// KEY, KEY2 ... KEY8 into OUT; returns how many parsed.
+// KEY, KEY2 ... KEY32 into OUT; returns how many parsed.
 int readSpots(const wchar_t* section, const wchar_t* key, Spot* out) {
     int n = 0;
     for (int i = 1; i <= kMaxSpots; ++i) {
@@ -227,8 +227,8 @@ void loadHotels() {
 bool hotelOn(const Hotel& h) { return !h.away; }
 
 // ---- Story missions ----
-// No native says "on a mission", so this reads ViceHook's flow controller (flowRun "ctl") every 2 s and takes its
-// "busy" field as the sign. That is a first guess: Developer Mode logs the controller line and the active node count
+// No native says "on a mission", so this reads ViceHook's flow controller (flowRun "ctl") and takes its "busy" field
+// as the sign. That is a first guess: Developer Mode logs the controller line and the active node count
 // whenever they change, so a mission can show what really moves.
 // The flow call is slow: about a quarter of a second, during which the game stops. So it is never polled: it runs
 // only when the player presses to fast travel (the screen fades right after), and the answer is kept for 10 s.

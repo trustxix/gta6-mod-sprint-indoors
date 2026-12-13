@@ -25,6 +25,17 @@ namespace SprintIndoorsHotelFastTravelSetup
         public string FastTravelKey = "J";
         /// <summary>Pad button for the prompt: A, B, X, Y, LB, RB, LT, RT, DPAD_*, MENU, VIEW, LS, RS or "none".</summary>
         public string FastTravelButton = "DPAD_DOWN";
+        public bool OffDuringMissions = true;
+        public string FastTravelUpKey = "K";
+        public string FastTravelUpButton = "DPAD_UP";
+        public string PromptStyle = "minimal";    // minimal | card
+        public string TravelFade = "game";        // game | overlay | off
+        public bool OverlayOnTop = true;
+        public bool DeveloperMode = false;
+        public string DevMenuKey = "F1";
+
+        public static readonly (string name, string label)[] PromptStyles = { ("minimal", "Minimal"), ("card", "Card") };
+        public static readonly (string name, string label)[] TravelFades = { ("game", "Game"), ("overlay", "Overlay"), ("off", "Off") };
 
         public ModSettings Clone() => (ModSettings)MemberwiseClone();
 
@@ -52,6 +63,18 @@ namespace SprintIndoorsHotelFastTravelSetup
             s.FastTravel = Bool(values, "FastTravel", s.FastTravel);
             if (values.TryGetValue("FastTravelKey", out var ftKey) && ftKey.Length > 0) s.FastTravelKey = ftKey;
             if (values.TryGetValue("FastTravelButton", out var ftPad) && ftPad.Length > 0) s.FastTravelButton = ftPad.ToUpperInvariant();
+            s.OffDuringMissions = Bool(values, "OffDuringMissions", s.OffDuringMissions);
+            if (values.TryGetValue("FastTravelUpKey", out var upKey) && upKey.Length > 0) s.FastTravelUpKey = upKey;
+            if (values.TryGetValue("FastTravelUpButton", out var upPad) && upPad.Length > 0) s.FastTravelUpButton = upPad.ToUpperInvariant();
+            // Same reading as the plugin: only "card" is the card; off/none turn the fade off, overlay is the mod's own.
+            if (values.TryGetValue("PromptStyle", out var style))
+                s.PromptStyle = style.Equals("card", StringComparison.OrdinalIgnoreCase) ? "card" : "minimal";
+            if (values.TryGetValue("TravelFade", out var fade) && fade.Length > 0)
+                s.TravelFade = fade.Equals("off", StringComparison.OrdinalIgnoreCase) || fade.Equals("none", StringComparison.OrdinalIgnoreCase) ? "off"
+                             : fade.Equals("overlay", StringComparison.OrdinalIgnoreCase) ? "overlay" : "game";
+            s.OverlayOnTop = Bool(values, "OverlayOnTop", s.OverlayOnTop);
+            s.DeveloperMode = Bool(values, "DeveloperMode", s.DeveloperMode);
+            if (values.TryGetValue("DevMenuKey", out var devKey) && devKey.Length > 0) s.DevMenuKey = devKey;
             return s;
         }
 
@@ -100,6 +123,14 @@ namespace SprintIndoorsHotelFastTravelSetup
                 Pair("FastTravel", FastTravel),
                 new KeyValuePair<string, string>("FastTravelKey", string.IsNullOrWhiteSpace(FastTravelKey) ? "none" : FastTravelKey),
                 new KeyValuePair<string, string>("FastTravelButton", string.IsNullOrWhiteSpace(FastTravelButton) ? "none" : FastTravelButton),
+                Pair("OffDuringMissions", OffDuringMissions),
+                new KeyValuePair<string, string>("FastTravelUpKey", string.IsNullOrWhiteSpace(FastTravelUpKey) ? "none" : FastTravelUpKey),
+                new KeyValuePair<string, string>("FastTravelUpButton", string.IsNullOrWhiteSpace(FastTravelUpButton) ? "none" : FastTravelUpButton),
+                new KeyValuePair<string, string>("PromptStyle", PromptStyle == "card" ? "card" : "minimal"),
+                new KeyValuePair<string, string>("TravelFade", string.IsNullOrWhiteSpace(TravelFade) ? "game" : TravelFade),
+                Pair("OverlayOnTop", OverlayOnTop),
+                Pair("DeveloperMode", DeveloperMode),
+                new KeyValuePair<string, string>("DevMenuKey", string.IsNullOrWhiteSpace(DevMenuKey) ? "none" : DevMenuKey),
             };
         }
 

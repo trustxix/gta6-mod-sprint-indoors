@@ -53,7 +53,8 @@ If the game was already running, press **Insert** in game (ViceHook reloads its 
 | Port | Status |
 | --- | --- |
 | [VODKA](https://github.com/skuza-oss/vodka) | ✅ Tested |
-| LarpCity / larp (CNF), Gimmzy, larp-amd, larp-xmem, Nerr | Should work (runs ViceHook), not tested yet |
+| LarpCity | ✅ Tested |
+| larp (CNF), Gimmzy, larp-amd, larp-xmem, Nerr | Should work (runs ViceHook, like LarpCity), not tested yet |
 | [MiniXS](https://github.com/Androtim/MiniXS) | Should work (runs ViceHook), not tested yet |
 | [victory-bogdy](https://github.com/ByBogdy/victory-bogdy), VIctory, foxhound | Should work (runs ViceHook), not tested yet |
 | darner | Should work (runs ViceHook), not tested yet |
@@ -190,12 +191,14 @@ into the port's mods folder:
 | [victory-bogdy](https://github.com/ByBogdy/victory-bogdy), VIctory, foxhound | `%LOCALAPPDATA%\victory\mods` |
 | darner | `%LOCALAPPDATA%\darner\mods` |
 
-For VISE, copy `manual-install\scripts\sprint_indoors_hotel_fast_travel.luau` into VISE's scripts folder (the setup
-does this wherever it finds VISE).
+For a port with VISE and no ViceHook, copy `manual-install\scripts\sprint_indoors_hotel_fast_travel.luau` into VISE's scripts
+folder (the setup does this by itself). Where ViceHook is there too, the plugin covers it: don't add the Luau script.
 
 ## Known limits
 
 - The game doesn't tell mods where your character lives, so every hotel works all the time.
+- Sprinting indoors and *Lift indoor speed cap* stay on during missions that make you walk. Set a `ToggleKey` to
+  switch the mod off for those.
 - *Off during missions* reads the game's story progress to tell when a mission is running. It's new and may miss
   some missions. Don't fast travel during a mission that expects you to walk through the hotel.
 - Story mode only.

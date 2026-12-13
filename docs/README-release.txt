@@ -52,7 +52,7 @@ Or edit SprintIndoorsHotelFastTravel.ini in the port's mods folder yourself:
   OffDuringMissions   = true    no hotel fast travel during story missions
   FastTravelKey       = J       keyboard key for the prompt
   FastTravelButton    = DPAD_DOWN  controller button for the prompt (A, B, X, Y, LB, RB, DPAD_UP, ...)
-  FastTravelUpKey     = K       where a spot goes both ways (a garage elevator): this one goes to the room
+  FastTravelUpKey     = K       where a prompt offers two places, picks the top line (e.g. Bayside: the lobby)
   FastTravelUpButton  = DPAD_UP
   PromptStyle         = minimal minimal (text only) or card (a small panel)
   TravelFade          = game    the fade during the trip: game, overlay or off
@@ -82,11 +82,12 @@ ViceHook.dll:
 
   VODKA                                   <VODKA folder>\mods
   LarpCity, Gimmzy, larp-amd, larp-xmem   <larp folder>\mods        (the folder with bin\larp.exe)
+  any larp-based port                     %LOCALAPPDATA%\larp\mods
   MiniXS                                  <MiniXS folder>\mods
   victory-bogdy, VIctory                  %LOCALAPPDATA%\victory\mods
   darner                                  %LOCALAPPDATA%\darner\mods
 
-Using VISE instead of ViceHook: copy manual-install\scripts\sprint_indoors_hotel_fast_travel.luau into VISE's
+Using VISE and no ViceHook: copy manual-install\scripts\sprint_indoors_hotel_fast_travel.luau into VISE's
 scripts folder.
 
 

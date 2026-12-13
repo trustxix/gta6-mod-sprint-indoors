@@ -40,7 +40,7 @@ First public release.
 
 - `SprintIndoorsHotelFastTravel-Setup.exe` finds GTA VI and the ports (VODKA, larp family, MiniXS,
   victory-bogdy, darner), installs, updates and uninstalls, and edits the main settings.
-- A VISE Luau edition (sprint indoors only) is installed where VISE is found.
+- A VISE Luau edition (sprint indoors only) is installed where VISE is found and ViceHook isn't.
 - Shows each port's ViceHook version (from `ViceHook.log`, or worked out from the DLL's exports) and flags ports with
   no ViceHook, or one older than 0.7.0, as needing it. It can download the latest ViceHook release from GitHub
   (checked against its published SHA-256) or add a `ViceHook.dll` or release zip you already have.

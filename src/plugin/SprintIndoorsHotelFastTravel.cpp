@@ -18,8 +18,8 @@
 //   PCF_EnableShopSpeedRestrictions  0x711A97FB -> 507
 // On another build the plugin looks the hashes up in the running game's table instead.
 //
-// Hotel fast travel: built-in hotels (hotel_table.inl) and any the player saves (Ctrl + FastTravelKey in Developer
-// Mode, into SprintIndoorsHotelFastTravel-hotels.ini). Standing on an entrance or a way out, facing in, puts up a prompt that stays
+// Hotel fast travel: built-in hotels (hotel_table.inl) and any added by hand in SprintIndoorsHotelFastTravel-hotels.ini
+// (Developer Mode's Ctrl + FastTravelKey notes spots in SprintIndoorsHotelFastTravel-notes.txt). Standing on an entrance or a way out, facing in, puts up a prompt that stays
 // while you do; the fast travel key or pad button then moves the player with SET_ENTITY_COORDS.
 //
 // The code is split into .inl parts, #included below in order and built as this one file (see each part's header).
@@ -62,7 +62,7 @@ void scriptMain() {
         vh.drawText ? "yes" : "no");
     vlog("ViceHook features: pad %s, overlay %s, key blocking %s, story flow %s", vh.getPadState ? "yes" : "no",
         vh.drawText ? "yes" : "no", vh.blockGameKey ? "yes" : "no", vh.flowRun ? "yes" : "no");
-    if (cfg.fastTravel) loadHotels();
+    if (cfg.fastTravel || cfg.devMode) loadHotels();  // else the settings menu loads them when fast travel turns on
 
     ULONGLONG nextFlagCheck = 0;
     bool announced = !cfg.notifications;

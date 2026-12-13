@@ -137,7 +137,11 @@ void changeSetting(int item, int dir) {
         saveBool(L"RunInShops", cfg.runInShops);
         break;
     case kSetSpeedCap: cfg.liftMoveCap = !cfg.liftMoveCap; saveBool(L"LiftIndoorSpeedCap", cfg.liftMoveCap); break;
-    case kSetFastTravel: cfg.fastTravel = !cfg.fastTravel; saveBool(L"FastTravel", cfg.fastTravel); break;
+    case kSetFastTravel:
+        cfg.fastTravel = !cfg.fastTravel;
+        if (cfg.fastTravel && g_hotelCount == 0) loadHotels();  // off at startup: the hotels were never loaded
+        saveBool(L"FastTravel", cfg.fastTravel);
+        break;
     case kSetMissions: cfg.offInMissions = !cfg.offInMissions; saveBool(L"OffDuringMissions", cfg.offInMissions); break;
     case kSetTravelKey:
     case kSetUpKey:

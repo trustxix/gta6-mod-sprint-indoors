@@ -273,13 +273,40 @@ namespace SprintIndoorsHotelFastTravelSetup
         readonly FlatButton padButton = new FlatButton { Kind = ButtonKind.Secondary };
         readonly ControlRow padRow;
         readonly Label travelHelp = new Label { AutoSize = false, ForeColor = Theme.Muted };
-        readonly ContextMenuStrip padMenu = new ContextMenuStrip { Renderer = new DarkMenuRenderer(), ShowImageMargin = false };
+        readonly ContextMenuStrip padMenu;
         string padName = "DPAD_DOWN";
+        readonly SettingRow missions = new SettingRow("Off during missions",
+            "No fast travel while a story mission is running. The mission check is a best guess and may miss some missions.");
+        readonly KeyPicker upKey = new KeyPicker();
+        readonly FlatButton clearUpKey = new FlatButton { Text = "Clear", Kind = ButtonKind.Ghost };
+        readonly ControlRow upKeyRow;
+        readonly FlatButton upPadButton = new FlatButton { Kind = ButtonKind.Secondary };
+        readonly ControlRow upPadRow;
+        readonly ContextMenuStrip upPadMenu;
+        string upPadName = "DPAD_UP";
+
+        // Advanced.
+        readonly FlatButton styleButton = new FlatButton { Kind = ButtonKind.Secondary };
+        readonly ControlRow styleRow;
+        readonly ContextMenuStrip styleMenu;
+        string styleName = "minimal";
+        readonly FlatButton fadeButton = new FlatButton { Kind = ButtonKind.Secondary };
+        readonly ControlRow fadeRow;
+        readonly ContextMenuStrip fadeMenu;
+        string fadeName = "game";
+        readonly SettingRow overlayTop = new SettingRow("Show prompts in fullscreen",
+            "Keep the prompt and menus above the game in borderless fullscreen. Turn off if the overlay misbehaves when you alt-tab.");
+        readonly SettingRow devMode = new SettingRow("Developer Mode",
+            "For adding hotel spots: a panel with your position and the nearest spot, Ctrl + the fast travel key notes where you stand. Leave it off for playing.");
+        readonly KeyPicker devKey = new KeyPicker();
+        readonly ControlRow devKeyRow;
 
         readonly Panel generalCard = new Panel { BackColor = Theme.Surface };
         readonly Panel travelCard = new Panel { BackColor = Theme.Surface, Visible = false };
+        readonly Panel advancedCard = new Panel { BackColor = Theme.Surface, Visible = false };
         readonly FlatButton tabGeneral = new FlatButton { Text = "General", Kind = ButtonKind.Secondary };
         readonly FlatButton tabTravel = new FlatButton { Text = "Hotel fast travel", Kind = ButtonKind.Ghost };
+        readonly FlatButton tabAdvanced = new FlatButton { Text = "Advanced", Kind = ButtonKind.Ghost };
         readonly FlatButton save = new FlatButton { Text = "Save", Kind = ButtonKind.Primary, DialogResult = DialogResult.OK };
         readonly FlatButton cancel = new FlatButton { Text = "Cancel", Kind = ButtonKind.Secondary, DialogResult = DialogResult.Cancel };
         readonly FlatButton defaults = new FlatButton { Text = "Reset to defaults", Kind = ButtonKind.Ghost };
@@ -305,51 +332,85 @@ namespace SprintIndoorsHotelFastTravelSetup
             hotkeyRow = new ControlRow("On/off hotkey", "Turns the mod on and off in game.", hotkey, clearKey);
             travelKeyRow = new ControlRow("Keyboard key", "", travelKey, clearTravelKey);
             padRow = new ControlRow("Controller button", "Xbox pads, and PlayStation pads under larp ports.", padButton);
+            upKeyRow = new ControlRow("\"Up\" key", "", upKey, clearUpKey);
+            upPadRow = new ControlRow("\"Up\" controller button", "The same on a controller.", upPadButton);
+            styleRow = new ControlRow("Prompt style", "Minimal: text low on the right. Card: a small panel.", styleButton);
+            fadeRow = new ControlRow("Fast travel fade",
+                "Game: the game's own screen fade. Overlay: the mod's own. Off: no fade.", fadeButton);
+            devKeyRow = new ControlRow("Developer Mode menu key", "Opens the list of every hotel spot, to teleport to.", devKey);
             keyWarn.Font = Theme.Body(8.75f);
             travelHelp.Font = Theme.Body(8.75f);
 
+            padMenu = ChoiceMenu(ModSettings.PadButtons, n => { padName = n; UpdateTravel(); });
+            upPadMenu = ChoiceMenu(ModSettings.PadButtons, n => { upPadName = n; UpdateTravel(); });
+            styleMenu = ChoiceMenu(ModSettings.PromptStyles, n => { styleName = n; UpdateTravel(); });
+            fadeMenu = ChoiceMenu(ModSettings.TravelFades, n => { fadeName = n; UpdateTravel(); });
+
             generalCard.Controls.AddRange(new Control[] { enabled, sprint, shops, speedCap, notes, hotkeyRow, keyWarn });
-            travelCard.Controls.AddRange(new Control[] { travel, travelKeyRow, padRow, travelHelp });
+            travelCard.Controls.AddRange(new Control[] { travel, missions, travelKeyRow, padRow, upKeyRow, upPadRow, travelHelp });
+            advancedCard.Controls.AddRange(new Control[] { styleRow, fadeRow, overlayTop, devMode, devKeyRow });
             generalCard.Paint += (s, e) => Divider(e.Graphics, hotkeyRow.Top);
             travelCard.Paint += (s, e) => Divider(e.Graphics, travelHelp.Top - Theme.Px(this, 8));
-            Controls.AddRange(new Control[] { tabGeneral, tabTravel, generalCard, travelCard, defaults, cancel, save });
+            advancedCard.Paint += (s, e) => Divider(e.Graphics, devMode.Top);
+            Controls.AddRange(new Control[] { tabGeneral, tabTravel, tabAdvanced, generalCard, travelCard, advancedCard, defaults, cancel, save });
             AcceptButton = save;
             CancelButton = cancel;
-
-            foreach (var b in ModSettings.PadButtons)
-            {
-                var item = new ToolStripMenuItem(b.label) { Tag = b.name };
-                item.Click += (s, e) => { padName = (string)((ToolStripItem)s).Tag; UpdateTravel(); };
-                padMenu.Items.Add(item);
-            }
-            padMenu.Font = Theme.Body(9.5f);
 
             Fill(start);
             enabled.Changed += (s, e) => UpdateEnabled();
             travel.Changed += (s, e) => UpdateEnabled();
+            devMode.Changed += (s, e) => UpdateEnabled();
             hotkey.KeyChanged += (s, e) => UpdateKey();
             travelKey.KeyChanged += (s, e) => { UpdateTravel(); UpdateKey(); };
+            upKey.KeyChanged += (s, e) => UpdateTravel();
             clearKey.Click += (s, e) => hotkey.KeyName = "none";
             clearTravelKey.Click += (s, e) => travelKey.KeyName = "none";
+            clearUpKey.Click += (s, e) => upKey.KeyName = "none";
             padButton.Click += (s, e) => padMenu.Show(padButton, new Point(0, padButton.Height + Theme.Px(this, 2)));
-            tabGeneral.Click += (s, e) => ShowTab(false);
-            tabTravel.Click += (s, e) => ShowTab(true);
+            upPadButton.Click += (s, e) => upPadMenu.Show(upPadButton, new Point(0, upPadButton.Height + Theme.Px(this, 2)));
+            styleButton.Click += (s, e) => styleMenu.Show(styleButton, new Point(0, styleButton.Height + Theme.Px(this, 2)));
+            fadeButton.Click += (s, e) => fadeMenu.Show(fadeButton, new Point(0, fadeButton.Height + Theme.Px(this, 2)));
+            tabGeneral.Click += (s, e) => ShowTab(0);
+            tabTravel.Click += (s, e) => ShowTab(1);
+            tabAdvanced.Click += (s, e) => ShowTab(2);
             defaults.Click += (s, e) => Fill(new ModSettings());
             save.Click += (s, e) => Result = Read();
         }
 
-        void ShowTab(bool travelTab)
+        /// <summary>A drop-down of ITEMS (ini name, label); PICK gets the chosen ini name.</summary>
+        ContextMenuStrip ChoiceMenu((string name, string label)[] items, Action<string> pick)
         {
-            generalCard.Visible = !travelTab;
-            travelCard.Visible = travelTab;
-            tabGeneral.Kind = travelTab ? ButtonKind.Ghost : ButtonKind.Secondary;
-            tabTravel.Kind = travelTab ? ButtonKind.Secondary : ButtonKind.Ghost;
-            tabGeneral.Invalidate();
-            tabTravel.Invalidate();
+            var menu = new ContextMenuStrip { Renderer = new DarkMenuRenderer(), ShowImageMargin = false, Font = Theme.Body(9.5f) };
+            foreach (var b in items)
+            {
+                var item = new ToolStripMenuItem(b.label) { Tag = b.name };
+                item.Click += (s, e) => pick((string)((ToolStripItem)s).Tag);
+                menu.Items.Add(item);
+            }
+            return menu;
+        }
+
+        static string ChoiceLabel((string name, string label)[] items, string name)
+        {
+            foreach (var i in items) if (i.name.Equals(name, StringComparison.OrdinalIgnoreCase)) return i.label;
+            return items[0].label;
+        }
+
+        /// <summary>0 general, 1 hotel fast travel, 2 advanced.</summary>
+        void ShowTab(int tab)
+        {
+            var cards = new[] { generalCard, travelCard, advancedCard };
+            var tabs = new[] { tabGeneral, tabTravel, tabAdvanced };
+            for (int i = 0; i < 3; i++)
+            {
+                cards[i].Visible = i == tab;
+                tabs[i].Kind = i == tab ? ButtonKind.Secondary : ButtonKind.Ghost;
+                tabs[i].Invalidate();
+            }
         }
 
         /// <summary>Opens on the hotel fast travel tab.</summary>
-        public void StartOnTravelTab() => ShowTab(true);
+        public void StartOnTravelTab() => ShowTab(1);
 
         void Fill(ModSettings s)
         {
@@ -362,6 +423,14 @@ namespace SprintIndoorsHotelFastTravelSetup
             travel.On = s.FastTravel;
             travelKey.KeyName = s.FastTravelKey;
             padName = s.FastTravelButton;
+            missions.On = s.OffDuringMissions;
+            upKey.KeyName = s.FastTravelUpKey;
+            upPadName = s.FastTravelUpButton;
+            styleName = s.PromptStyle;
+            fadeName = s.TravelFade;
+            overlayTop.On = s.OverlayOnTop;
+            devMode.On = s.DeveloperMode;
+            devKey.KeyName = s.DevMenuKey;
             UpdateEnabled();
             UpdateTravel();
         }
@@ -371,13 +440,19 @@ namespace SprintIndoorsHotelFastTravelSetup
             Enabled = enabled.On, SprintIndoors = sprint.On, RunInShops = shops.On, LiftIndoorSpeedCap = speedCap.On,
             Notifications = notes.On, ToggleKey = hotkey.KeyName,
             FastTravel = travel.On, FastTravelKey = travelKey.KeyName, FastTravelButton = padName,
+            OffDuringMissions = missions.On, FastTravelUpKey = upKey.KeyName, FastTravelUpButton = upPadName,
+            PromptStyle = styleName, TravelFade = fadeName, OverlayOnTop = overlayTop.On,
+            DeveloperMode = devMode.On, DevMenuKey = devKey.KeyName,
         };
 
         void UpdateEnabled()
         {
             sprint.Enabled = shops.Enabled = speedCap.Enabled = enabled.On;
             travel.Enabled = enabled.On;
-            travelKeyRow.Enabled = padRow.Enabled = travelHelp.Enabled = enabled.On && travel.On;
+            bool travelOn = enabled.On && travel.On;
+            travelKeyRow.Enabled = padRow.Enabled = travelHelp.Enabled = travelOn;
+            missions.Enabled = upKeyRow.Enabled = upPadRow.Enabled = styleRow.Enabled = fadeRow.Enabled = travelOn;
+            devKeyRow.Enabled = devMode.On;
             travelHelp.ForeColor = travelHelp.Enabled ? Theme.Muted : Theme.Faint;
         }
 
@@ -399,12 +474,20 @@ namespace SprintIndoorsHotelFastTravelSetup
             travelKeyRow.Detail = noKey ? "No key: the keyboard can't fast travel." : $"Press {key} while the prompt is up.";
             padButton.Text = ModSettings.PadLabel(padName) + "  \u25BE";
             padButton.FitWidth(150);
-            travelHelp.Text = "Walk into a hotel's lobby, facing in, and a prompt offers to take you up to your room.\n" +
-                              "Walk out of your room (or up to an elevator or stair door) and it offers the lobby.\n" +
-                              "The prompt stays while you stand there. In game, Ctrl+F (or RB+R3) opens the settings.\n" +
+            bool noUp = upKey.KeyName.Equals("none", StringComparison.OrdinalIgnoreCase);
+            upKeyRow.SetShown(clearUpKey, !noUp);
+            upKeyRow.Detail = !noUp && upKey.KeyName.Equals(travelKey.KeyName, StringComparison.OrdinalIgnoreCase)
+                ? "\u26A0  The fast travel key is the same. Pick a different one for either."
+                : "Where a prompt offers two places, picks the top line (e.g. Bayside: the lobby).";
+            upPadButton.Text = ModSettings.PadLabel(upPadName) + "  \u25BE";
+            upPadButton.FitWidth(150);
+            styleButton.Text = ChoiceLabel(ModSettings.PromptStyles, styleName) + "  \u25BE";
+            styleButton.FitWidth(120);
+            fadeButton.Text = ChoiceLabel(ModSettings.TravelFades, fadeName) + "  \u25BE";
+            fadeButton.FitWidth(120);
+            travelHelp.Text = "Walk into a hotel's lobby, facing in, and a prompt offers your room; out of the room, the lobby.\n" +
                               "Built in: Bayside Apartments, The Y Hotel, Pegassi Residences.";
-            travelKeyRow.PerformLayout();
-            padRow.PerformLayout();
+            foreach (var row in new[] { travelKeyRow, padRow, upKeyRow, upPadRow, styleRow, fadeRow }) row.PerformLayout();
         }
 
         protected override void OnHandleCreated(EventArgs e)
@@ -421,14 +504,15 @@ namespace SprintIndoorsHotelFastTravelSetup
 
             // Tabs under the header.
             int tabY = Theme.Px(this, 92);
-            foreach (var b in new[] { tabGeneral, tabTravel }) { b.Height = Theme.Px(this, 34); b.FitWidth(); }
+            foreach (var b in new[] { tabGeneral, tabTravel, tabAdvanced }) { b.Height = Theme.Px(this, 34); b.FitWidth(); }
             tabGeneral.Location = new Point(pad, tabY);
             tabTravel.Location = new Point(tabGeneral.Right + Theme.Px(this, 6), tabY);
+            tabAdvanced.Location = new Point(tabTravel.Right + Theme.Px(this, 6), tabY);
             int cardTop = tabY + tabGeneral.Height + Theme.Px(this, 12);
 
-            foreach (var b in new[] { hotkey, travelKey }) b.Size = new Size(Theme.Px(this, 132), Theme.Px(this, 34));
-            foreach (var b in new[] { clearKey, clearTravelKey }) { b.Height = Theme.Px(this, 30); b.FitWidth(); }
-            padButton.Height = Theme.Px(this, 34);
+            foreach (var b in new[] { hotkey, travelKey, upKey, devKey }) b.Size = new Size(Theme.Px(this, 132), Theme.Px(this, 34));
+            foreach (var b in new[] { clearKey, clearTravelKey, clearUpKey }) { b.Height = Theme.Px(this, 30); b.FitWidth(); }
+            foreach (var b in new[] { padButton, upPadButton, styleButton, fadeButton }) b.Height = Theme.Px(this, 34);
             UpdateTravel();
 
             // General card.
@@ -447,9 +531,12 @@ namespace SprintIndoorsHotelFastTravelSetup
 
             // Fast travel card.
             y = rowPad;
-            travel.SetBounds(rowPad, y, rowW, travel.Measure(rowW));
-            y += travel.Height;
-            foreach (var row in new[] { travelKeyRow, padRow })
+            foreach (var row in new[] { travel, missions })
+            {
+                row.SetBounds(rowPad, y, rowW, row.Measure(rowW));
+                y += row.Height;
+            }
+            foreach (var row in new[] { travelKeyRow, padRow, upKeyRow, upPadRow })
             {
                 row.SetBounds(rowPad, y, rowW, row.Measure(rowW));
                 y += row.Height;
@@ -460,11 +547,27 @@ namespace SprintIndoorsHotelFastTravelSetup
             y += travelHelp.Height + Theme.Px(this, 14);
             int travelH = y;
 
-            int cardH = Math.Max(generalH, travelH);
-            generalCard.SetBounds(pad, cardTop, inner, cardH);
-            travelCard.SetBounds(pad, cardTop, inner, cardH);
-            generalCard.Region = RoundRegion(generalCard.Size);
-            travelCard.Region = RoundRegion(travelCard.Size);
+            // Advanced card.
+            y = rowPad;
+            foreach (var row in new[] { styleRow, fadeRow })
+            {
+                row.SetBounds(rowPad, y, rowW, row.Measure(rowW));
+                y += row.Height;
+            }
+            overlayTop.SetBounds(rowPad, y, rowW, overlayTop.Measure(rowW));
+            y += overlayTop.Height + Theme.Px(this, 10);
+            devMode.SetBounds(rowPad, y, rowW, devMode.Measure(rowW));
+            y += devMode.Height;
+            devKeyRow.SetBounds(rowPad, y, rowW, devKeyRow.Measure(rowW));
+            y += devKeyRow.Height + rowPad;
+            int advancedH = y;
+
+            int cardH = Math.Max(generalH, Math.Max(travelH, advancedH));
+            foreach (var card in new[] { generalCard, travelCard, advancedCard })
+            {
+                card.SetBounds(pad, cardTop, inner, cardH);
+                card.Region = RoundRegion(card.Size);
+            }
 
             int by = generalCard.Bottom + Theme.Px(this, 18);
             foreach (var b in new[] { save, cancel, defaults }) b.Height = Theme.Px(this, 38);
@@ -505,7 +608,12 @@ namespace SprintIndoorsHotelFastTravelSetup
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) { headFont.Dispose(); bodyFont.Dispose(); padMenu.Dispose(); }
+            if (disposing)
+            {
+                headFont.Dispose();
+                bodyFont.Dispose();
+                foreach (var m in new[] { padMenu, upPadMenu, styleMenu, fadeMenu }) m.Dispose();
+            }
             base.Dispose(disposing);
         }
     }

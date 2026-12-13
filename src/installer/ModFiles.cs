@@ -43,9 +43,17 @@ namespace SprintIndoorsHotelFastTravelSetup
                 if (s == null) throw new InvalidOperationException($"{name} is missing from this setup program (a broken build).");
                 // Write beside it first, then swap, so a failed copy never leaves half a file.
                 string tmp = dest + ".new";
-                using (var f = File.Create(tmp)) s.CopyTo(f);
-                if (File.Exists(dest)) File.Delete(dest);
-                File.Move(tmp, dest);
+                try
+                {
+                    using (var f = File.Create(tmp)) s.CopyTo(f);
+                    if (File.Exists(dest)) File.Delete(dest);  // fails while the game has the .asi loaded
+                    File.Move(tmp, dest);
+                }
+                catch
+                {
+                    try { File.Delete(tmp); } catch { }  // no stray .new file left behind
+                    throw;
+                }
             }
         }
 
@@ -82,11 +90,19 @@ namespace SprintIndoorsHotelFastTravelSetup
                     log($"    {HotelsName} -> {port.ModsDir}");
                 }
             }
-            if (vise)
+            // The VISE edition only where ViceHook isn't: the .asi does all it does, and both running would mean
+            // turning one off leaves the other on. An earlier install's copy goes.
+            string luau = Path.Combine(port.ScriptsDir, LuauName);
+            if (vise && !viceHook)
             {
                 Directory.CreateDirectory(port.ScriptsDir);
-                Extract(LuauName, Path.Combine(port.ScriptsDir, LuauName));
+                Extract(LuauName, luau);
                 log($"    {LuauName} -> {port.ScriptsDir} (VISE)");
+            }
+            else if (viceHook && File.Exists(luau))
+            {
+                File.Delete(luau);
+                log($"    removed {luau} (the ViceHook plugin covers it)");
             }
             if (!viceHook && !vise) result = "installed (waits for ViceHook)";
             return result;

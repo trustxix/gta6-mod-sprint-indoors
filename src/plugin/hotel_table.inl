@@ -94,7 +94,8 @@ const BuiltInHotel kBuiltInHotels[] = {
         // Position: C/S = centre/side, L/R = left/right.
         .entranceName = {"L1 - Main Entrance/Lobby - CL (Door)", "L1 - Main Entrance/Lobby - CR (Door)",
                       "L1 - Main Entrance/Lobby - SR (Door)", "L1 - Main Entrance/Lobby - SL (Door)",
-                      "B1 - SL (Door)", "B2 - CL (Door)", "B3 - CR (Door)", "B4 - SR (Door)",
+                      "B1 - Main Entrance/Lobby - SL (Door)", "B1 - Main Entrance/Lobby - CL (Door)",
+                      "B1 - Main Entrance/Lobby - CR (Door)", "B1 - Main Entrance/Lobby - SR (Door)",
                       "P1 - Parking (Elevator)", "P2 - Parking (Elevator)", "P3 - Parking (Elevator)", "P4 - Parking (Elevator)",
                       "L6 - Amenities (Door)"},
         .exitCount = 10,
