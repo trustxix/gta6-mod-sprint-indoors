@@ -1,0 +1,34 @@
+# Normalise line endings in the repository; check text out with the platform's.
+* text=auto
+
+# cmd reads batch files line by line and breaks on LF-only endings.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Windows-only sources and project files: keep them CRLF everywhere.
+*.cs text eol=crlf
+*.csproj text eol=crlf
+*.manifest text eol=crlf
+*.rc text eol=crlf
+*.ps1 text eol=crlf
+
+# The plugin source and docs.
+*.cpp text
+*.h text
+*.inl text
+*.luau text
+*.ini text
+*.md text
+*.txt text
+*.yml text
+
+# Binary files.
+*.png binary
+*.jpg binary
+*.ico binary
+*.exe binary
+*.dll binary
+*.asi binary
+*.zip binary
+*.gif binary
+*.mp4 binary

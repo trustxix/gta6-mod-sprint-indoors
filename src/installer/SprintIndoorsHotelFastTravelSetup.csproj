@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The setup program. .NET Framework 4.8 is part of Windows 10 and 11, so it runs with nothing else installed.
+       It carries the mod's files inside: build the plugin first (build.bat does both). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>SprintIndoorsHotelFastTravel-Setup</AssemblyName>
+    <RootNamespace>SprintIndoorsHotelFastTravelSetup</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version Condition="'$(Version)' == ''">1.0.0</Version>
+    <Product>Sprint Indoors &amp; Hotel Fast Travel</Product>
+    <Description>Sprint Indoors &amp; Hotel Fast Travel setup</Description>
+    <Copyright>Sprint Indoors &amp; Hotel Fast Travel contributors</Copyright>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+    <PayloadDir Condition="'$(PayloadDir)' == ''">$(MSBuildThisFileDirectory)..\..\build\payload\</PayloadDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(PayloadDir)SprintIndoorsHotelFastTravel.asi" LogicalName="payload/SprintIndoorsHotelFastTravel.asi" />
+    <EmbeddedResource Include="$(PayloadDir)SprintIndoorsHotelFastTravel.ini" LogicalName="payload/SprintIndoorsHotelFastTravel.ini" />
+    <EmbeddedResource Include="$(PayloadDir)SprintIndoorsHotelFastTravel-hotels.ini" LogicalName="payload/SprintIndoorsHotelFastTravel-hotels.ini" />
+    <EmbeddedResource Include="$(PayloadDir)sprint_indoors_hotel_fast_travel.luau" LogicalName="payload/sprint_indoors_hotel_fast_travel.luau" />
+  </ItemGroup>
+
+  <Target Name="CheckPayload" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(PayloadDir)SprintIndoorsHotelFastTravel.asi')" Text="Build the plugin first: run build.bat at the repository root." />
+  </Target>
+
+</Project>

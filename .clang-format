@@ -1,0 +1,27 @@
+# The plugin's C++ style (src/plugin). Run: clang-format -i src/plugin/*.cpp src/plugin/*.inl
+# The hotel table (hotel_table.inl) is laid out by hand: it is fenced off with clang-format off/on.
+Language: Cpp
+BasedOnStyle: Google
+Standard: c++20
+ColumnLimit: 120
+IndentWidth: 4
+ContinuationIndentWidth: 4
+AccessModifierOffset: -4
+IndentCaseLabels: false
+NamespaceIndentation: None
+FixNamespaceComments: true
+PointerAlignment: Left
+DerivePointerAlignment: false
+SpacesBeforeTrailingComments: 2
+AllowShortFunctionsOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+AllowShortBlocksOnASingleLine: Empty
+AlignAfterOpenBracket: DontAlign
+AlignTrailingComments: true
+BinPackArguments: true
+BinPackParameters: true
+BreakBeforeBraces: Attach
+IncludeBlocks: Preserve
+SortIncludes: Never
+ReflowComments: false

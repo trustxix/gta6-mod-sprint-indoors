@@ -1,0 +1,72 @@
+# Builds the mod and the setup on every push and merge request. A tag like v1.0.0 also publishes a GitLab
+# release: the zip and its checksum go to the project's package registry, and the release notes come from that
+# version's section of CHANGELOG.md. The tag must match the VERSION file.
+#
+# Needs a Windows runner with Visual Studio 2022 or newer (or Build Tools with the C++ workload) and the .NET 8 SDK.
+# The tag below is GitLab.com's hosted Windows runner; with a runner of your own, change the tags in both jobs.
+
+stages:
+  - build
+  - release
+
+build:
+  stage: build
+  tags:
+    - saas-windows-medium-amd64
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+  script:
+    # Semantic versions only, and a tag must name the VERSION it builds (v1.0.0 for 1.0.0).
+    - |
+      $version = (Get-Content VERSION -Raw).Trim()
+      if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "VERSION '$version' isn't MAJOR.MINOR.PATCH" }
+      if ($env:CI_COMMIT_TAG -and $env:CI_COMMIT_TAG -ne "v$version") { throw "Tag $env:CI_COMMIT_TAG doesn't match VERSION $version (expected v$version)" }
+    - cmd /c build.bat
+  artifacts:
+    name: SprintIndoorsHotelFastTravel-$CI_COMMIT_REF_SLUG
+    paths:
+      - release/
+    expire_in: 30 days
+
+release:
+  stage: release
+  tags:
+    - saas-windows-medium-amd64
+  needs:
+    - build
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+  script:
+    - |
+      $ErrorActionPreference = "Stop"
+      $version = (Get-Content VERSION -Raw).Trim()
+      if ("v$version" -ne $env:CI_COMMIT_TAG) { throw "Tag $env:CI_COMMIT_TAG doesn't match VERSION $version" }
+
+      $headers = @{ "JOB-TOKEN" = $env:CI_JOB_TOKEN }
+      $api = "$env:CI_API_V4_URL/projects/$env:CI_PROJECT_ID"
+      $package = "$api/packages/generic/sprint-indoors-hotel-fast-travel/$version"
+
+      # Upload the zip and its .sha256 to the package registry, and link them from the release.
+      $links = @()
+      foreach ($file in Get-ChildItem release -File) {
+        Invoke-RestMethod -Method Put -Headers $headers -InFile $file.FullName -Uri "$package/$($file.Name)" | Out-Null
+        $links += @{ name = $file.Name; url = "$package/$($file.Name)"; link_type = "package" }
+      }
+
+      # Release notes: this version's section of CHANGELOG.md.
+      $changelog = Get-Content CHANGELOG.md -Raw
+      $match = [regex]::Match($changelog, "(?ms)^## $([regex]::Escape($version))(?![\d.])[^\r\n]*\r?\n(.*?)(?=^## |\z)")
+      if (-not $match.Success) { throw "CHANGELOG.md has no '## $version' section" }
+      $notes = $match.Groups[1].Value.Trim()
+
+      $body = @{
+        name        = "Sprint Indoors & Hotel Fast Travel $version"
+        tag_name    = $env:CI_COMMIT_TAG
+        description = $notes
+        assets      = @{ links = $links }
+      } | ConvertTo-Json -Depth 5
+      Invoke-RestMethod -Method Post -Headers $headers -ContentType "application/json; charset=utf-8" `
+        -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) -Uri "$api/releases" | Out-Null
+      Write-Host "Published release $env:CI_COMMIT_TAG"

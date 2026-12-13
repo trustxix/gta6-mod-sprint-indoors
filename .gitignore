@@ -1,0 +1,6 @@
+build/
+release/
+src/installer/bin/
+src/installer/obj/
+*.user
+.vs/
