@@ -5,10 +5,10 @@ Two quality-of-life features for GTA VI story mode on the PC ports:
 - **Sprint indoors**: run and sprint inside interiors, safe houses and shops, instead of the forced walk.
 - **Hotel fast travel**: skip the elevator. Jump from a hotel lobby to your room and back.
 
-![The fast travel prompt at the Pegassi Residences entrance](docs/images/fast-travel-prompt.jpg)
-
 **[Download the latest release](https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel/-/releases)**
 · [Quick start](#quick-start) · [Compatibility](#compatibility) · [Controls](#controls) · [Troubleshooting](#troubleshooting) · [Settings](#settings)
+
+![Fast travel at Pegassi Residences: the lobby door, the floor menu, the penthouse, and back down from its elevator](docs/images/fast-travel.mp4)
 
 ![Sprinting through a hotel corridor](docs/images/sprint-indoors.mp4)
 
@@ -70,8 +70,6 @@ and say whether it worked, so this table can be updated.
 All of these can be changed in the settings.
 
 ## Hotel fast travel
-
-![Fast travel at Pegassi Residences: the lobby door, the floor menu, the penthouse, and back down from its elevator](docs/images/fast-travel.mp4)
 
 Walk into a hotel lobby, facing in, and a prompt comes up with the hotel's name: press **J** (or **D-pad Down**) to
 go up to your room. Step out of the room (or up to one of its elevators or stair doors) and it offers the lobby.
