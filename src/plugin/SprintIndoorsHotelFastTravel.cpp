@@ -54,10 +54,9 @@ namespace {
 
 void scriptMain() {
     resolveFlags();
-    bool liftNative = !vh.nativeExists || vh.nativeExists(N_SET_PED_MAX_MOVE_BLEND_RATIO);
-    vlog("v" MOD_VERSION_STR " started (enabled=%d, sprint=%d, shops=%d, speedcap=%d, togglekey=0x%02X, "
+    vlog("v" MOD_VERSION_STR " started (enabled=%d, sprint=%d, shops=%d, togglekey=0x%02X, "
          "fasttravel=%d key=0x%02X pad=0x%X, pad state %s, overlay %s)",
-        cfg.enabled, cfg.sprintIndoors, cfg.runInShops, cfg.liftMoveCap && liftNative, cfg.toggleKey, cfg.fastTravel,
+        cfg.enabled, cfg.sprintIndoors, cfg.runInShops, cfg.toggleKey, cfg.fastTravel,
         cfg.fastTravelKey, cfg.padButton, vh.getPadState ? "yes" : "no (ViceHook before 0.6.0)",
         vh.drawText ? "yes" : "no");
     vlog("ViceHook features: pad %s, overlay %s, key blocking %s, story flow %s", vh.getPadState ? "yes" : "no",
@@ -122,7 +121,6 @@ void scriptMain() {
                         apply(p);
                         nextFlagCheck = now + 250;
                     }
-                    if (cfg.liftMoveCap && liftNative && interiorOf(p) != 0) setMaxMoveBlendRatio(p, 3.0f);
                 }
                 if (cfg.fastTravel || cfg.devMode) {
                     PerfScope perf(kPerfHotel);

@@ -7,7 +7,7 @@
 // closes. Every change applies at once and is saved to SprintIndoorsHotelFastTravel.ini (the file's comments stay). A key setting
 // waits for the next key; Esc cancels, Delete or Backspace sets it to none (where none is allowed).
 enum SetItem {
-    kSetEnabled, kSetSprint, kSetShops, kSetSpeedCap, kSetFastTravel, kSetMissions, kSetTravelKey, kSetUpKey, kSetToggleKey,
+    kSetEnabled, kSetSprint, kSetShops, kSetFastTravel, kSetMissions, kSetTravelKey, kSetUpKey, kSetToggleKey,
     kSetPromptStyle, kSetFade, kSetNotifications, kSetOverlayOnTop, kSetCount
 };
 struct SettingsMenu {
@@ -83,7 +83,6 @@ void setItemText(int item, char* name, size_t ncap, char* value, size_t vcap) {
     case kSetEnabled: std::snprintf(name, ncap, "Whole mod"); onOff(cfg.enabled); break;
     case kSetSprint: std::snprintf(name, ncap, "Sprint indoors"); onOff(cfg.sprintIndoors); break;
     case kSetShops: std::snprintf(name, ncap, "Run in shops"); onOff(cfg.runInShops); break;
-    case kSetSpeedCap: std::snprintf(name, ncap, "Lift indoor speed cap"); onOff(cfg.liftMoveCap); break;
     case kSetFastTravel: std::snprintf(name, ncap, "Hotel fast travel"); onOff(cfg.fastTravel); break;
     case kSetMissions: std::snprintf(name, ncap, "Off during missions"); onOff(cfg.offInMissions); break;
     case kSetTravelKey: std::snprintf(name, ncap, "Fast travel key"); bindingShown(cfg.fastTravelKey, cfg.padButton, value, vcap); break;
@@ -136,7 +135,6 @@ void changeSetting(int item, int dir) {
         cfg.runInShops = !cfg.runInShops;
         saveBool(L"RunInShops", cfg.runInShops);
         break;
-    case kSetSpeedCap: cfg.liftMoveCap = !cfg.liftMoveCap; saveBool(L"LiftIndoorSpeedCap", cfg.liftMoveCap); break;
     case kSetFastTravel:
         cfg.fastTravel = !cfg.fastTravel;
         if (cfg.fastTravel && g_hotelCount == 0) loadHotels();  // off at startup: the hotels were never loaded

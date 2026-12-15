@@ -255,8 +255,6 @@ namespace SprintIndoorsHotelFastTravelSetup
         readonly SettingRow enabled = new SettingRow("Mod on", "The master switch. Off leaves the game as it is.");
         readonly SettingRow sprint = new SettingRow("Sprint indoors", "Run and sprint inside interiors and safe houses.");
         readonly SettingRow shops = new SettingRow("Run in shops", "Lift the walking speed limit in shops.");
-        readonly SettingRow speedCap = new SettingRow("Lift the indoor speed cap",
-            "Indoors, raise your top speed to sprint every frame, in case a game script caps it. Turn this off if it clashes with another mod.");
         readonly SettingRow notes = new SettingRow("Notifications",
             "Show the settings hint in game after loading in, and a message when the hotkey turns it on or off.");
         readonly KeyPicker hotkey = new KeyPicker();
@@ -346,7 +344,7 @@ namespace SprintIndoorsHotelFastTravelSetup
             styleMenu = ChoiceMenu(ModSettings.PromptStyles, n => { styleName = n; UpdateTravel(); });
             fadeMenu = ChoiceMenu(ModSettings.TravelFades, n => { fadeName = n; UpdateTravel(); });
 
-            generalCard.Controls.AddRange(new Control[] { enabled, sprint, shops, speedCap, notes, hotkeyRow, keyWarn });
+            generalCard.Controls.AddRange(new Control[] { enabled, sprint, shops, notes, hotkeyRow, keyWarn });
             travelCard.Controls.AddRange(new Control[] { travel, missions, travelKeyRow, padRow, upKeyRow, upPadRow, travelHelp });
             advancedCard.Controls.AddRange(new Control[] { styleRow, fadeRow, overlayTop, devMode, devKeyRow });
             generalCard.Paint += (s, e) => Divider(e.Graphics, hotkeyRow.Top);
@@ -417,7 +415,6 @@ namespace SprintIndoorsHotelFastTravelSetup
             enabled.On = s.Enabled;
             sprint.On = s.SprintIndoors;
             shops.On = s.RunInShops;
-            speedCap.On = s.LiftIndoorSpeedCap;
             notes.On = s.Notifications;
             hotkey.KeyName = s.ToggleKey;
             travel.On = s.FastTravel;
@@ -437,7 +434,7 @@ namespace SprintIndoorsHotelFastTravelSetup
 
         ModSettings Read() => new ModSettings
         {
-            Enabled = enabled.On, SprintIndoors = sprint.On, RunInShops = shops.On, LiftIndoorSpeedCap = speedCap.On,
+            Enabled = enabled.On, SprintIndoors = sprint.On, RunInShops = shops.On,
             Notifications = notes.On, ToggleKey = hotkey.KeyName,
             FastTravel = travel.On, FastTravelKey = travelKey.KeyName, FastTravelButton = padName,
             OffDuringMissions = missions.On, FastTravelUpKey = upKey.KeyName, FastTravelUpButton = upPadName,
@@ -447,7 +444,7 @@ namespace SprintIndoorsHotelFastTravelSetup
 
         void UpdateEnabled()
         {
-            sprint.Enabled = shops.Enabled = speedCap.Enabled = enabled.On;
+            sprint.Enabled = shops.Enabled = enabled.On;
             travel.Enabled = enabled.On;
             bool travelOn = enabled.On && travel.On;
             travelKeyRow.Enabled = padRow.Enabled = travelHelp.Enabled = travelOn;
@@ -517,7 +514,7 @@ namespace SprintIndoorsHotelFastTravelSetup
 
             // General card.
             int y = rowPad;
-            foreach (var row in new[] { enabled, sprint, shops, speedCap, notes })
+            foreach (var row in new[] { enabled, sprint, shops, notes })
             {
                 row.SetBounds(rowPad, y, rowW, row.Measure(rowW));
                 y += row.Height;

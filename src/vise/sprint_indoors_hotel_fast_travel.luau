@@ -13,7 +13,6 @@
 local SETTINGS = {
     sprint_indoors = true, -- PCF_CanSprintInInterior on
     run_in_shops = true, -- PCF_EnableShopSpeedRestrictions off
-    lift_indoor_speed_cap = true, -- SET_PED_MAX_MOVE_BLEND_RATIO(3.0) each tick while indoors
     toggle_key = nil :: string?, -- e.g. "NUMPAD9"; nil = no hotkey (VODKA uses F5-F10)
 }
 
@@ -115,13 +114,6 @@ vise.on_tick(function(dt: number)
         end
         if SETTINGS.run_in_shops and getFlag(ped, FLAG_ENABLE_SHOP_SPEED_RESTRICTIONS) == true then
             setFlag(ped, FLAG_ENABLE_SHOP_SPEED_RESTRICTIONS, false)
-        end
-    end
-
-    if SETTINGS.lift_indoor_speed_cap then
-        local okInt, interior = call("INTERIOR::GET_INTERIOR_FROM_ENTITY", "h->i32", ped)
-        if okInt and interior ~= 0 then
-            call("PED::SET_PED_MAX_MOVE_BLEND_RATIO", "h,f32->", ped, 3.0)
         end
     end
 end)

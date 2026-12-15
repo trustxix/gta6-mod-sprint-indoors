@@ -117,7 +117,6 @@ You can also change settings in the setup (tick your port and press **Settings**
 | `Enabled` | `true` | Master switch |
 | `SprintIndoors` | `true` | Sprint and run inside interiors and safe houses |
 | `RunInShops` | `true` | Lift the walking speed limit in shops |
-| `LiftIndoorSpeedCap` | `true` | Indoors, also raise the player's top speed every frame |
 | `ToggleKey` | `none` | A hotkey to turn the mod on and off (`F1`-`F24`, `NUMPAD0`-`9`, `HOME`, a letter, ...) |
 | `Notifications` | `true` | Messages in game: the settings hint after loading in, and when the hotkey turns the mod on or off |
 | `LoadHint` | `true` | After loading in, a notification saying how to open the settings (it also shows the mod is running) |
@@ -180,7 +179,7 @@ page:
 
 ```powershell
 Get-FileHash .\SprintIndoorsHotelFastTravel-Setup.exe -Algorithm SHA256
-Get-FileHash .\SprintIndoorsHotelFastTravel-1.0.0.zip -Algorithm SHA256
+Get-FileHash .\SprintIndoorsHotelFastTravel-1.0.1.zip -Algorithm SHA256
 ```
 
 ## Installing by hand
@@ -203,7 +202,7 @@ folder (the setup does this by itself). Where ViceHook is there too, the plugin 
 ## Known limits
 
 - The game doesn't tell mods where your character lives, so every hotel works all the time.
-- Sprinting indoors and *Lift indoor speed cap* stay on during missions that make you walk. Set a `ToggleKey` to
+- Sprinting indoors stays on during missions that make you walk. Set a `ToggleKey` to
   switch the mod off for those.
 - *Off during missions* reads the game's story progress to tell when a mission is running. It's new and may miss
   some missions. Don't fast travel during a mission that expects you to walk through the hotel.

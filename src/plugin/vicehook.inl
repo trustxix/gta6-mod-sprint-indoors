@@ -155,10 +155,8 @@ R native(uint64_t id, const Args&... args) {
 
 constexpr uint64_t N_PLAYER_PED_ID = 0x6471F11FF69D8A77ull;
 constexpr uint64_t N_DOES_ENTITY_EXIST = 0xD1F0E9882BD42914ull;
-constexpr uint64_t N_GET_INTERIOR_FROM_ENTITY = 0xA89B909E4BE89767ull;
 constexpr uint64_t N_GET_PED_CONFIG_FLAG = 0x376D4AEC811ACEE7ull;
 constexpr uint64_t N_SET_PED_CONFIG_FLAG = 0x40BE3B9CE6EC01B3ull;
-constexpr uint64_t N_SET_PED_MAX_MOVE_BLEND_RATIO = 0xBD882D146BFE0D2Dull;
 // For hotel fast travel.
 constexpr uint64_t N_GET_ENTITY_COORDS = 0x6C660BB25792A0F9ull;        // (entity, bool alive) -> vector3
 constexpr uint64_t N_SET_ENTITY_COORDS = 0xF9F5FD94F97BC258ull;        // (entity, vector3, bool x4, float)
@@ -171,10 +169,8 @@ constexpr uint64_t N_GET_IS_LOADING_SCREEN_ACTIVE = 0x6F9A64F38E2B40A7ull;
 
 Ped playerPed() { return native<Ped>(N_PLAYER_PED_ID); }
 bool entityExists(const Ped& p) { return native<bool>(N_DOES_ENTITY_EXIST, p); }
-int interiorOf(const Ped& p) { return native<int>(N_GET_INTERIOR_FROM_ENTITY, p); }
 bool getFlag(const Ped& p, int flag) { return native<bool>(N_GET_PED_CONFIG_FLAG, p, static_cast<uint32_t>(flag)); }
 void setFlag(const Ped& p, int flag, bool value) { native(N_SET_PED_CONFIG_FLAG, p, static_cast<uint32_t>(flag), value); }
-void setMaxMoveBlendRatio(const Ped& p, float ratio) { native(N_SET_PED_MAX_MOVE_BLEND_RATIO, p, ratio); }
 Vec3 entityCoords(const Ped& p) { return native<Vec3>(N_GET_ENTITY_COORDS, p, true); }
 float entityHeading(const Ped& p) { return native<float>(N_GET_ENTITY_HEADING, p); }
 // As ViceMenu teleports: no axis offsets, no area clear, -1 for the last value.

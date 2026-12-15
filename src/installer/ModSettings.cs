@@ -16,7 +16,6 @@ namespace SprintIndoorsHotelFastTravelSetup
         public bool Enabled = true;
         public bool SprintIndoors = true;
         public bool RunInShops = true;
-        public bool LiftIndoorSpeedCap = true;
         public bool Notifications = true;
         /// <summary>The key's name as the plugin reads it (F9, NUMPAD5, K, ...), or "none".</summary>
         public string ToggleKey = "none";
@@ -57,7 +56,6 @@ namespace SprintIndoorsHotelFastTravelSetup
             s.Enabled = Bool(values, "Enabled", s.Enabled);
             s.SprintIndoors = Bool(values, "SprintIndoors", s.SprintIndoors);
             s.RunInShops = Bool(values, "RunInShops", s.RunInShops);
-            s.LiftIndoorSpeedCap = Bool(values, "LiftIndoorSpeedCap", s.LiftIndoorSpeedCap);
             s.Notifications = Bool(values, "Notifications", s.Notifications);
             if (values.TryGetValue("ToggleKey", out var key) && key.Length > 0) s.ToggleKey = key;
             s.FastTravel = Bool(values, "FastTravel", s.FastTravel);
@@ -117,7 +115,6 @@ namespace SprintIndoorsHotelFastTravelSetup
             return new List<KeyValuePair<string, string>>
             {
                 Pair("Enabled", Enabled), Pair("SprintIndoors", SprintIndoors), Pair("RunInShops", RunInShops),
-                Pair("LiftIndoorSpeedCap", LiftIndoorSpeedCap),
                 new KeyValuePair<string, string>("ToggleKey", string.IsNullOrWhiteSpace(ToggleKey) ? "none" : ToggleKey),
                 Pair("Notifications", Notifications),
                 Pair("FastTravel", FastTravel),

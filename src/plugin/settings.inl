@@ -17,7 +17,6 @@ struct Settings {
     bool enabled = true;
     bool sprintIndoors = true;   // PCF_CanSprintInInterior on
     bool runInShops = true;      // PCF_EnableShopSpeedRestrictions off
-    bool liftMoveCap = true;     // SET_PED_MAX_MOVE_BLEND_RATIO(3.0) each frame while indoors
     int toggleKey = 0;           // virtual-key code; 0 = no hotkey
     bool notifications = true;
     bool loadHint = true;        // LoadHint: after loading in, a notification on how to open the settings
@@ -101,7 +100,6 @@ void loadSettings() {
     cfg.enabled = readBool(L"Enabled", true);
     cfg.sprintIndoors = readBool(L"SprintIndoors", true);
     cfg.runInShops = readBool(L"RunInShops", true);
-    cfg.liftMoveCap = readBool(L"LiftIndoorSpeedCap", true);
     cfg.notifications = readBool(L"Notifications", true);
     cfg.loadHint = readBool(L"LoadHint", true);
     wchar_t key[32];

@@ -44,7 +44,6 @@ Or edit SprintIndoorsHotelFastTravel.ini in the port's mods folder yourself:
   Enabled             = true    master switch
   SprintIndoors       = true    sprint and run inside interiors and safe houses
   RunInShops          = true    no walking speed limit in shops
-  LiftIndoorSpeedCap  = true    indoors, also raise the max move speed every frame
   ToggleKey           = none    hotkey to turn the mod on/off (e.g. NUMPAD9)
   Notifications       = true    messages in game: the settings hint after loading in, and when the hotkey toggles the mod
   LoadHint            = true    after loading in, a notification saying how to open the settings menu

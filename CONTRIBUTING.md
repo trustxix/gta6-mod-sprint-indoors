@@ -134,8 +134,8 @@ entries (`PCF_InfiniteStamina` = 540, `PCF_NoCriticalHits` = 209). GTA V's equiv
 
 The plugin finds the player with `PLAYER_PED_ID` and sets both flags with `SET_PED_CONFIG_FLAG`, checking them
 again four times a second because scripts clear them (entering a safe house, missions, a character switch, a
-respawn). Indoors (`GET_INTERIOR_FROM_ENTITY` is not 0) it can also call `SET_PED_MAX_MOVE_BLEND_RATIO(ped, 3.0)`
-every frame. Turning it off with the hotkey restores the earlier flag values. On a build other than 1.0.2.1 it
+respawn). It doesn't call `SET_PED_MAX_MOVE_BLEND_RATIO`: 1.0.0 did, every frame indoors, and after using Focus the
+player couldn't sprint outdoors. The flags are enough without it. Turning it off with the hotkey restores the earlier flag values. On a build other than 1.0.2.1 it
 looks both name hashes up in the running game's table (through ViceHook's `getGameBase`); what it can't find stays
 off, and `ViceHook.log` says so.
 

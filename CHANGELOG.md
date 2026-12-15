@@ -3,6 +3,11 @@
 All notable changes to this mod. Versions follow [semantic versioning](https://semver.org/); each release is a
 `v<version>` tag that matches the `VERSION` file.
 
+## 1.0.1
+
+- Fixed not being able to sprint outdoors after using Focus. The *Lift indoor speed cap* setting caused it and isn't
+  needed for sprinting indoors, so it's gone. A `LiftIndoorSpeedCap` line left in your ini is ignored.
+
 ## 1.0.0
 
 First public release.
