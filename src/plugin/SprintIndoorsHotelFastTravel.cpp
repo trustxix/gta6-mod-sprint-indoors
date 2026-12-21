@@ -77,12 +77,13 @@ void scriptMain() {
                 announced = true;
                 // One notification (ViceHook's are one line, about 60 characters): how to open the settings, which
                 // also says the mod is running. The version is in ViceHook.log.
+                char how[64], text[128];
+                settingsHowTo(how, sizeof how);  // "Ctrl + F (pad: RB + R3)"
+                std::snprintf(text, sizeof text, cfg.enabled ? "Sprint Indoors settings: %s" : "Sprint Indoors is off. Settings: %s", how);
                 if (g_flagCanSprint < 0 && g_flagShopSpeed < 0)
                     notify("Sprint Indoors: this game build isn't supported");
-                else if (!cfg.enabled)
-                    notify("Sprint Indoors is off. Settings: Ctrl + F (pad: RB + R3)");
-                else if (cfg.loadHint)
-                    notify("Sprint Indoors settings: Ctrl + F (pad: RB + R3)");
+                else if (!cfg.enabled || cfg.loadHint)
+                    notify(text);
             }
         }
 

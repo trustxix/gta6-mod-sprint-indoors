@@ -3,6 +3,12 @@
 All notable changes to this mod. Versions follow [semantic versioning](https://semver.org/); each release is a
 `v<version>` tag that matches the `VERSION` file.
 
+## 1.1.0
+
+- The settings menu's own shortcut can be changed, in the menu: *Settings menu key* (Ctrl + a key, default F) and
+  *Settings menu buttons* (two controller buttons held together, default RB + R3, or none). RB + R3 opened the menu
+  while shooting from a car.
+
 ## 1.0.1
 
 - Fixed not being able to sprint outdoors after using Focus. The *Lift indoor speed cap* setting caused it and isn't

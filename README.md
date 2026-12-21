@@ -120,6 +120,8 @@ You can also change settings in the setup (tick your port and press **Settings**
 | `ToggleKey` | `none` | A hotkey to turn the mod on and off (`F1`-`F24`, `NUMPAD0`-`9`, `HOME`, a letter, ...) |
 | `Notifications` | `true` | Messages in game: the settings hint after loading in, and when the hotkey turns the mod on or off |
 | `LoadHint` | `true` | After loading in, a notification saying how to open the settings (it also shows the mod is running) |
+| `SettingsKey` | `F` | The settings menu opens with Ctrl + this key |
+| `SettingsButtons` | `RB+RS` | ...and with these two controller buttons held together (`none` = keyboard only). In the menu: pick *Settings menu buttons*, hold the two buttons you want, then let go |
 | `FastTravel` | `true` | Hotel fast travel |
 | `OffDuringMissions` | `true` | No fast travel while a story mission is running |
 | `FastTravelKey` | `J` | Keyboard key for the prompt (`none` = keyboard off) |
@@ -179,7 +181,7 @@ page:
 
 ```powershell
 Get-FileHash .\SprintIndoorsHotelFastTravel-Setup.exe -Algorithm SHA256
-Get-FileHash .\SprintIndoorsHotelFastTravel-1.0.1.zip -Algorithm SHA256
+Get-FileHash .\SprintIndoorsHotelFastTravel-1.1.0.zip -Algorithm SHA256
 ```
 
 ## Installing by hand

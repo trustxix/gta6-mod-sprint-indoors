@@ -47,6 +47,8 @@ Or edit SprintIndoorsHotelFastTravel.ini in the port's mods folder yourself:
   ToggleKey           = none    hotkey to turn the mod on/off (e.g. NUMPAD9)
   Notifications       = true    messages in game: the settings hint after loading in, and when the hotkey toggles the mod
   LoadHint            = true    after loading in, a notification saying how to open the settings menu
+  SettingsKey         = F       the settings menu opens with Ctrl + this key
+  SettingsButtons     = RB+RS   ...and with these two controller buttons held together (none = keyboard only)
   FastTravel          = true    hotel fast travel (below)
   OffDuringMissions   = true    no hotel fast travel during story missions
   FastTravelKey       = J       keyboard key for the prompt

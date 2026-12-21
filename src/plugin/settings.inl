@@ -26,6 +26,8 @@ struct Settings {
     uint32_t padButton = 0;      // a kPad* bit below; 0 = none
     int upKey = 'K';             // FastTravelUpKey: at a two-way spot, goes to the room (the fast travel key: lobby)
     uint32_t upButton = Pad::Up;  // FastTravelUpButton: the same on the pad (D-pad Up)
+    int menuKey = 'F';           // SettingsKey: Ctrl + this opens the settings menu
+    uint32_t menuChord = Pad::RB | Pad::R3;  // SettingsButtons: two pad buttons held together do the same; 0 = none
     int devMenuKey = VK_F1;      // DevMenuKey: Developer Mode's hotel spot menu (list and teleport)
     bool devInfoPanel = true;    // DevInfoPanel: Developer Mode's panel on the left (where you stand, the nearest spot)
     bool devMode = false;        // DeveloperMode: spot labels on screen, Ctrl + fast travel key notes the spot
@@ -64,6 +66,27 @@ uint32_t parsePad(const wchar_t* s) {
     for (const PadName& p : kPadNames)
         if (_wcsicmp(s, p.name) == 0) return p.bit;
     return 0;
+}
+
+// "RB+RS": two pad buttons held together, or none (0). False when S is neither.
+bool parseChord(const wchar_t* s, uint32_t* out) {
+    if (_wcsicmp(s, L"none") == 0 || _wcsicmp(s, L"off") == 0) {
+        *out = 0;
+        return true;
+    }
+    wchar_t buf[48];
+    wcsncpy_s(buf, s, _TRUNCATE);
+    uint32_t bits = 0;
+    int n = 0;
+    wchar_t* next = nullptr;
+    for (wchar_t* t = wcstok_s(buf, L"+ \t", &next); t; t = wcstok_s(nullptr, L"+ \t", &next), ++n) {
+        uint32_t b = parsePad(t);
+        if (!b || (bits & b)) return false;
+        bits |= b;
+    }
+    if (n != 2) return false;
+    *out = bits;
+    return true;
 }
 
 int parseKey(const wchar_t* s) {
@@ -115,6 +138,11 @@ void loadSettings() {
     cfg.upKey = parseKey(key);
     GetPrivateProfileStringW(kSection, L"FastTravelUpButton", L"DPAD_UP", key, 32, g_iniPath);
     cfg.upButton = parsePad(key);
+    GetPrivateProfileStringW(kSection, L"SettingsKey", L"F", key, 32, g_iniPath);
+    cfg.menuKey = parseKey(key);
+    if (!cfg.menuKey) cfg.menuKey = 'F';  // never none: the menu must stay reachable
+    GetPrivateProfileStringW(kSection, L"SettingsButtons", L"RB+RS", key, 32, g_iniPath);
+    if (!parseChord(key, &cfg.menuChord)) cfg.menuChord = Pad::RB | Pad::R3;
     cfg.devMode = readBool(L"DeveloperMode", false);
     GetPrivateProfileStringW(kSection, L"DevMenuKey", L"F1", key, 32, g_iniPath);
     cfg.devMenuKey = parseKey(key);
@@ -149,7 +177,7 @@ struct Input {
     volatile LONG devMenuToggle = 0;    // the Developer Mode menu key went down
     volatile LONG devNavKey = 0;        // a key for the Developer Mode menu (arrows repeat while held)
     volatile LONG devMenuOpen = 0;      // the Developer Mode menu is up
-    volatile LONG settingsToggle = 0;   // Ctrl + F went down: open or close the settings menu
+    volatile LONG settingsToggle = 0;   // Ctrl + the settings key (F) went down: open or close the settings menu
     volatile LONG settingsOpen = 0;     // the settings menu is up
     volatile LONG setNavKey = 0;        // a key for the settings menu (Up / Down repeat while held)
     volatile LONG setCapturing = 0;     // the settings menu waits for a key to bind
@@ -172,7 +200,7 @@ void onKey(DWORD key, WORD, BYTE, BOOL, BOOL, BOOL wasDownBefore, BOOL isUpNow) 
         }
         return;
     }
-    if (!padKey && !isUpNow && !wasDownBefore && k == 'F' && (GetAsyncKeyState(VK_CONTROL) & 0x8000))
+    if (!padKey && !isUpNow && !wasDownBefore && k == cfg.menuKey && (GetAsyncKeyState(VK_CONTROL) & 0x8000))
         InterlockedExchange(&g_input.settingsToggle, 1);
     if (!padKey && !isUpNow && g_input.settingsOpen) {
         bool repeatable = k == VK_UP || k == VK_DOWN;

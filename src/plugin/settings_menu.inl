@@ -1,4 +1,4 @@
-// Sprint Indoors & Hotel Fast Travel: the in-game settings menu (Ctrl+F / RB+R3).
+// Sprint Indoors & Hotel Fast Travel: the in-game settings menu (Ctrl+F / RB+R3, both can be changed in it).
 // Part of SprintIndoorsHotelFastTravel.cpp: it #includes the .inl parts in order and builds them as one file, so a part can use
 // anything from the parts before it.
 
@@ -8,7 +8,7 @@
 // waits for the next key; Esc cancels, Delete or Backspace sets it to none (where none is allowed).
 enum SetItem {
     kSetEnabled, kSetSprint, kSetShops, kSetFastTravel, kSetMissions, kSetTravelKey, kSetUpKey, kSetToggleKey,
-    kSetPromptStyle, kSetFade, kSetNotifications, kSetOverlayOnTop, kSetCount
+    kSetMenuKey, kSetMenuButtons, kSetPromptStyle, kSetFade, kSetNotifications, kSetOverlayOnTop, kSetCount
 };
 struct SettingsMenu {
     char message[96] = {};  // shown under the list for a few seconds ("Saved", "That key is taken ...")
@@ -17,6 +17,10 @@ struct SettingsMenu {
     uint32_t lastPad = 0;
     uint32_t heldBit = 0;  // Up or Down held, for repeat
     ULONGLONG repeatAt = 0;
+    // Picking the settings menu's pad buttons: once the pad is let go (A started this), every button held until
+    // it's let go again.
+    bool chordArmed = false;
+    uint32_t chordSeen = 0;
 };
 SettingsMenu g_set;
 // The items the menu shows: the player settings (Developer Mode stays in SprintIndoorsHotelFastTravel.ini).
@@ -77,6 +81,37 @@ void bindingShown(int vk, uint32_t button, char* out, size_t cap) {
     else std::snprintf(out, cap, "%s", vk ? k : "None");
 }
 
+// The settings menu's pad buttons as the menu shows them: "RB + R3".
+void chordShown(uint32_t bits, char* out, size_t cap) {
+    std::snprintf(out, cap, "%s", bits ? "" : "None");
+    for (const PadName& p : kPadNames) {
+        if (!(bits & p.bit)) continue;
+        bits &= ~p.bit;  // some buttons are in kPadNames under two names
+        if (out[0]) strncat_s(out, cap, " + ", _TRUNCATE);
+        strncat_s(out, cap, p.label, _TRUNCATE);
+    }
+}
+
+// ... and as the ini writes them (parseChord reads it back): "RB+RS", or none.
+void chordIniName(uint32_t bits, wchar_t* out, size_t cap) {
+    wcscpy_s(out, cap, bits ? L"" : L"none");
+    for (const PadName& p : kPadNames) {
+        if (!(bits & p.bit)) continue;
+        bits &= ~p.bit;
+        if (out[0]) wcsncat_s(out, cap, L"+", _TRUNCATE);
+        wcsncat_s(out, cap, p.name, _TRUNCATE);
+    }
+}
+
+// How to open the settings, for the notifications: "Ctrl + F (pad: RB + R3)".
+void settingsHowTo(char* out, size_t cap) {
+    char k[24], c[32];
+    keyShown(cfg.menuKey, k, sizeof k);
+    chordShown(cfg.menuChord, c, sizeof c);
+    if (cfg.menuChord) std::snprintf(out, cap, "Ctrl + %s (pad: %s)", k, c);
+    else std::snprintf(out, cap, "Ctrl + %s", k);
+}
+
 void setItemText(int item, char* name, size_t ncap, char* value, size_t vcap) {
     auto onOff = [&](bool on) { std::snprintf(value, vcap, "%s", on ? "On" : "Off"); };
     switch (item) {
@@ -88,6 +123,14 @@ void setItemText(int item, char* name, size_t ncap, char* value, size_t vcap) {
     case kSetTravelKey: std::snprintf(name, ncap, "Fast travel key"); bindingShown(cfg.fastTravelKey, cfg.padButton, value, vcap); break;
     case kSetUpKey: std::snprintf(name, ncap, "Fast travel \"up\" key"); bindingShown(cfg.upKey, cfg.upButton, value, vcap); break;
     case kSetToggleKey: std::snprintf(name, ncap, "On/off hotkey"); keyShown(cfg.toggleKey, value, vcap); break;
+    case kSetMenuKey: {
+        char k[24];
+        keyShown(cfg.menuKey, k, sizeof k);
+        std::snprintf(name, ncap, "Settings menu key");
+        std::snprintf(value, vcap, "Ctrl + %s", k);
+        break;
+    }
+    case kSetMenuButtons: std::snprintf(name, ncap, "Settings menu buttons"); chordShown(cfg.menuChord, value, vcap); break;
     case kSetPromptStyle: std::snprintf(name, ncap, "Prompt style"); std::snprintf(value, vcap, "%s", cfg.cardPrompt ? "Card" : "Minimal"); break;
     case kSetFade:
         std::snprintf(name, ncap, "Fast travel fade");
@@ -97,7 +140,8 @@ void setItemText(int item, char* name, size_t ncap, char* value, size_t vcap) {
     case kSetOverlayOnTop: std::snprintf(name, ncap, "Show prompts in fullscreen"); onOff(cfg.overlayOnTop); break;
     default: name[0] = value[0] = 0;
     }
-    if (g_input.setCapturing && item == g_set.sel) std::snprintf(value, vcap, isPadItem(item) ? "Press a key or button..." : "Press a key...");
+    if (g_input.setCapturing && item == g_set.sel)
+        std::snprintf(value, vcap, "%s", item == kSetMenuButtons ? "Hold two buttons..." : isPadItem(item) ? "Press a key or button..." : "Press a key...");
 }
 
 // A controller button picked for a fast travel item (B cancels instead, so it can't be picked here).
@@ -107,6 +151,7 @@ void bindPad(int item, uint32_t bit) {
     const char* reserved = nullptr;
     if (item == kSetTravelKey && bit == cfg.upButton) reserved = "the \"up\" key";
     else if (item == kSetUpKey && bit == cfg.padButton) reserved = "the fast travel key";
+    else if (bit & cfg.menuChord) reserved = "the settings menu buttons";
     if (reserved) {
         std::snprintf(g_set.message, sizeof g_set.message, "%s is taken by %s", p->label, reserved);
         g_set.messageUntil = GetTickCount64() + 3000;
@@ -116,7 +161,31 @@ void bindPad(int item, uint32_t bit) {
     if (item == kSetUpKey) { cfg.upButton = bit; saveSetting(L"FastTravelUpButton", p->name); }
 }
 
-bool isKeyItem(int item) { return item == kSetTravelKey || item == kSetUpKey || item == kSetToggleKey; }
+// The two pad buttons held for the settings menu item (B alone cancels).
+void bindChord(uint32_t bits) {
+    auto say = [](const char* text) {
+        std::snprintf(g_set.message, sizeof g_set.message, "%s", text);
+        g_set.messageUntil = GetTickCount64() + 3000;
+    };
+    if (bits == Pad::B) return say("Cancelled");
+    int n = 0;
+    for (uint32_t b = bits; b; b &= b - 1) ++n;
+    if (n != 2) return say("Hold two buttons together, then let go");
+    // A fast travel button would also travel each time the menu opens at a hotel.
+    uint32_t taken = bits & (cfg.padButton | cfg.upButton);
+    if (taken) {
+        const PadName* p = padByBit(taken & (0u - taken));
+        std::snprintf(g_set.message, sizeof g_set.message, "%s is taken by fast travel", p ? p->label : "That button");
+        g_set.messageUntil = GetTickCount64() + 3000;
+        return;
+    }
+    cfg.menuChord = bits;
+    wchar_t v[32];
+    chordIniName(bits, v, 32);
+    saveSetting(L"SettingsButtons", v);
+}
+
+bool isKeyItem(int item) { return item >= kSetTravelKey && item <= kSetMenuButtons; }
 
 // Change ITEM one step (DIR -1 or +1; a key item starts waiting for a key instead).
 void changeSetting(int item, int dir) {
@@ -144,6 +213,10 @@ void changeSetting(int item, int dir) {
     case kSetTravelKey:
     case kSetUpKey:
     case kSetToggleKey:
+    case kSetMenuKey:
+    case kSetMenuButtons:
+        g_set.chordArmed = false;
+        g_set.chordSeen = 0;
         InterlockedExchange(&g_input.setCaptured, 0);
         InterlockedExchange(&g_input.setCapturing, 1);
         break;
@@ -170,8 +243,18 @@ void bindKey(int item, int vk) {
         return;
     }
     bool clear = vk == VK_DELETE || vk == VK_BACK;
+    if (item == kSetMenuButtons) {  // the pad's item: the keyboard can only set it to none
+        if (clear) {
+            cfg.menuChord = 0;
+            saveSetting(L"SettingsButtons", L"none");
+        } else {
+            std::snprintf(g_set.message, sizeof g_set.message, "This one takes two controller buttons");
+            g_set.messageUntil = GetTickCount64() + 3000;
+        }
+        return;
+    }
     if (clear && item != kSetToggleKey && item != kSetUpKey) {
-        std::snprintf(g_set.message, sizeof g_set.message, "The fast travel key can't be none");
+        std::snprintf(g_set.message, sizeof g_set.message, "%s", item == kSetMenuKey ? "The settings menu key can't be none" : "The fast travel key can't be none");
         g_set.messageUntil = GetTickCount64() + 2500;
         return;
     }
@@ -179,7 +262,7 @@ void bindKey(int item, int vk) {
     const char* reserved = nullptr;
     if (vk == VK_INSERT) reserved = "ViceHook (reload)";
     else if (vk == VK_UP || vk == VK_DOWN || vk == VK_LEFT || vk == VK_RIGHT || vk == VK_RETURN) reserved = "this menu";
-    else if (vk == 'F') reserved = "this menu (Ctrl + F)";
+    else if (vk && item != kSetMenuKey && vk == cfg.menuKey) reserved = "this menu (Ctrl + it)";
     else if (vk && vk == cfg.devMenuKey && cfg.devMode) reserved = "the Developer Mode menu";
     else if (vk && item != kSetTravelKey && vk == cfg.fastTravelKey) reserved = "the fast travel key";
     else if (vk && item != kSetUpKey && vk == cfg.upKey) reserved = "the \"up\" key";
@@ -194,6 +277,7 @@ void bindKey(int item, int vk) {
     if (item == kSetTravelKey) { cfg.fastTravelKey = vk; saveKey(L"FastTravelKey", vk); }
     if (item == kSetUpKey) { cfg.upKey = vk; saveKey(L"FastTravelUpKey", vk); }
     if (item == kSetToggleKey) { cfg.toggleKey = vk; saveKey(L"ToggleKey", vk); }
+    if (item == kSetMenuKey) { cfg.menuKey = vk; saveKey(L"SettingsKey", vk); }
 }
 
 void drawSettings(ULONGLONG now) {
@@ -226,7 +310,9 @@ void drawSettings(ULONGLONG now) {
     }
     bool padLast = g_input.lastPadAt > g_input.lastKeyboardAt;
     const char* help = g_input.setCapturing
-                           ? (isPadItem(g_set.sel) ? (padLast ? "Press a button, or a key on the keyboard (B cancels)"
+                           ? (g_set.sel == kSetMenuButtons ? (padLast ? "Hold two buttons together, then let go (B cancels)"
+                                                                      : "Hold two controller buttons (Esc cancels, Delete sets none)")
+                              : isPadItem(g_set.sel) ? (padLast ? "Press a button, or a key on the keyboard (B cancels)"
                                                               : "Press a key or a controller button (Esc cancels)")
                               : padLast ? "Press a key on the keyboard (B cancels)"
                                         : "Press a key (Esc cancels, Delete sets none)")
@@ -236,8 +322,6 @@ void drawSettings(ULONGLONG now) {
     if (now < g_set.messageUntil)
         vh.drawText(g_set.message, x + pad, ry + step * 1.15f, size * 0.85f, withAlpha(0xF2C14Eu, 1.f), 0);
 }
-
-constexpr uint32_t kSettingsChord = Pad::RB | Pad::R3;  // RB + R3 (right stick click) open the settings
 
 void openSettings() {
     closeDevMenu();
@@ -253,17 +337,18 @@ void closeSettings() {
     InterlockedExchange(&g_input.setCapturing, 0);
 }
 
-// Each frame, whether the mod is on or off (so it can be turned back on here). Ctrl + F or RB + R3 opens
-// and closes it.
+// Each frame, whether the mod is on or off (so it can be turned back on here). Ctrl + the settings key (F) or the
+// settings buttons (RB + R3) open and close it.
 void settingsTick(ULONGLONG now) {
     // Ctrl + F: keep F (enter a vehicle) from the game while Ctrl is held, so opening the menu doesn't also act.
-    if (vh.blockGameKey && (GetAsyncKeyState(VK_CONTROL) & 0x8000)) vh.blockGameKey('F');
+    if (vh.blockGameKey && (GetAsyncKeyState(VK_CONTROL) & 0x8000)) vh.blockGameKey(cfg.menuKey);
     uint32_t pad = padButtons();
     uint32_t padDown = pad & ~g_set.lastPad;
     g_set.lastPad = pad;
-    // RB + R3: both held, the second one just pressed. Neither can be kept from the game, but neither is the D-pad.
-    const uint32_t chord = kSettingsChord;
-    bool padToggle = (pad & chord) == chord && (padDown & chord);
+    // The settings buttons: both held, the second one just pressed (not while a setting waits for buttons: the
+    // ones held there are the answer). Most can't be kept from the game.
+    const uint32_t chord = cfg.menuChord;
+    bool padToggle = chord && !g_input.setCapturing && (pad & chord) == chord && (padDown & chord);
     if (InterlockedExchange(&g_input.settingsToggle, 0) || padToggle) {
         if (g_input.settingsOpen) closeSettings();
         else openSettings();
@@ -281,7 +366,16 @@ void settingsTick(ULONGLONG now) {
     int captured = static_cast<int>(InterlockedExchange(&g_input.setCaptured, 0));
     if (captured) bindKey(g_set.sel, captured);
 
-    if (g_input.setCapturing && (padDown & Pad::B)) {  // waiting for a key: B cancels
+    if (g_input.setCapturing && g_set.sel == kSetMenuButtons) {
+        // Waiting for the settings buttons: every button held from the first press until the pad is let go.
+        if (!g_set.chordArmed) g_set.chordArmed = pad == 0;
+        else if (pad) g_set.chordSeen |= pad;
+        else if (g_set.chordSeen) {
+            InterlockedExchange(&g_input.setCapturing, 0);
+            bindChord(g_set.chordSeen);
+        }
+        padDown = 0;
+    } else if (g_input.setCapturing && (padDown & Pad::B)) {  // waiting for a key: B cancels
         InterlockedExchange(&g_input.setCapturing, 0);
         std::snprintf(g_set.message, sizeof g_set.message, "Cancelled");
         g_set.messageUntil = now + 2000;
